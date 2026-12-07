@@ -48,6 +48,14 @@ describe("typosquatting detectors", () => {
     assert.equal(detectTyposquat("requests", "pypi"), null);
     assert.equal(detectTyposquat("lodash", "npm"), null);
   });
+
+  it("avoids false positives on short unrelated names and trusted npm scopes", () => {
+    assert.equal(detectTyposquat("fs", "npm"), null);
+    assert.equal(detectTyposquat("io", "npm"), null);
+    assert.equal(detectTyposquat("os", "npm"), null);
+    assert.equal(detectTyposquat("@types/lodash", "npm"), null);
+    assert.equal(detectTyposquat("@babel/core", "npm"), null);
+  });
 });
 
 describe("install-hook and manifest security audits", () => {
