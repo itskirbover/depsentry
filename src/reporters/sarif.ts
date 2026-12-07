@@ -21,6 +21,10 @@ function sarifScore(severity: Severity): string {
   }
 }
 
+function stripControlChars(text: string): string {
+  return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+}
+
 export function formatSarifReport(report: ScanReport): string {
   const ruleMap = new Map<
     string,
@@ -55,9 +59,11 @@ export function formatSarifReport(report: ScanReport): string {
     ruleId: f.ruleId,
     level: sarifLevel(f.severity),
     message: {
-      text: f.dependencyPath && f.dependencyPath.length > 1
-        ? `${f.message} (Dependency path: ${f.dependencyPath.join(" -> ")})`
-        : f.message,
+      text: stripControlChars(
+        f.dependencyPath && f.dependencyPath.length > 1
+          ? `${f.message} (Dependency path: ${f.dependencyPath.join(" -> ")})`
+          : f.message
+      ),
     },
     locations: [
       {
