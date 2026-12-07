@@ -1,0 +1,32 @@
+{
+  "name": "depsentry",
+  "version": "0.1.0",
+  "description": "Zero-dependency, offline software supply-chain security scanner, typosquatting detector, dependency-graph analyzer, and CycloneDX SBOM / SARIF generator in pure TypeScript",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "depsentry": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "node src/cli.ts demo",
+    "eval": "node src/cli.ts eval"
+  },
+  "keywords": [
+    "security",
+    "supply-chain",
+    "typosquatting",
+    "sbom",
+    "cyclonedx",
+    "sarif",
+    "appsec",
+    "machine-learning",
+    "typescript"
+  ],
+  "dependencies": {}
+}
