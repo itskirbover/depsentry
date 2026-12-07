@@ -64,10 +64,58 @@ const HOOK_PATTERNS: readonly HookPattern[] = [
   },
 ];
 
+function isMostlyPrintableAscii(text: string): boolean {
+  if (text.length < 4) return false;
+  let printable = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if ((code >= 32 && code <= 126) || code === 9 || code === 10 || code === 13) {
+      printable++;
+    }
+  }
+  return printable / text.length >= 0.85;
+}
+
+/**
+ * Safely decodes inline hex escapes (\xHH) and base64 payloads inside install scripts
+ * without executing anything, allowing static rules to inspect obfuscated commands.
+ */
+export function deobfuscateCommand(command: string): string {
+  const parts: string[] = [command];
+
+  // 1. Decode \xHH hex escape sequences
+  if (/\\x[0-9a-fA-F]{2}/.test(command)) {
+    const hexDecoded = command.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex: string) =>
+      String.fromCharCode(parseInt(hex, 16))
+    );
+    if (hexDecoded !== command) {
+      parts.push(hexDecoded);
+    }
+  }
+
+  // 2. Decode base64-like tokens (length >= 16, valid base64 alphabet, including '=' padding)
+  const b64Matches = [...command.matchAll(/(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{16,}={0,2})(?![A-Za-z0-9+/=])/g)];
+  for (const m of b64Matches) {
+    const token = m[1];
+    if (!token || token.length % 4 !== 0) continue;
+    try {
+      const decoded = Buffer.from(token, "base64").toString("utf8");
+      if (isMostlyPrintableAscii(decoded)) {
+        parts.push(decoded);
+      }
+    } catch {
+      // Ignore invalid base64 tokens
+    }
+  }
+
+  return parts.join("\n");
+}
+
 export function scoreLifecycleScript(command: string): number {
+  const inspected = deobfuscateCommand(command);
   let score = 0;
   for (const rule of HOOK_PATTERNS) {
-    if (rule.pattern.test(command)) {
+    if (rule.pattern.test(inspected)) {
       if (rule.severity === "critical") score += 0.55;
       else if (rule.severity === "high") score += 0.35;
       else score += 0.18;
@@ -79,8 +127,10 @@ export function scoreLifecycleScript(command: string): number {
 export function auditLifecycleScripts(scripts: readonly LifecycleScript[]): Finding[] {
   const findings: Finding[] = [];
   for (const script of scripts) {
+    const inspected = deobfuscateCommand(script.command);
     for (const rule of HOOK_PATTERNS) {
-      if (rule.pattern.test(script.command)) {
+      if (rule.pattern.test(inspected)) {
+        const matchedDecoded = !rule.pattern.test(script.command);
         findings.push({
           ruleId: rule.id,
           title: rule.title,
@@ -88,13 +138,14 @@ export function auditLifecycleScripts(scripts: readonly LifecycleScript[]): Find
           ecosystem: "npm",
           packageName: script.packageName,
           sourceFile: script.sourceFile,
-          message: `Lifecycle hook '${script.hook}' matched ${rule.title.toLowerCase()}: ${script.command.slice(0, 140)}`,
+          message: `Lifecycle hook '${script.hook}' matched ${rule.title.toLowerCase()}${matchedDecoded ? " (after deobfuscating encoded payload)" : ""}: ${script.command.slice(0, 140)}`,
           recommendation:
             "Inspect the lifecycle script thoroughly, disable install scripts with `npm ci --ignore-scripts` in CI, and remove untrusted commands.",
           cwe: rule.cwe,
           mitre: rule.mitre,
           metadata: {
             hook: script.hook,
+            obfuscated: matchedDecoded,
           },
         });
       }
