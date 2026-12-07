@@ -1,0 +1,6 @@
+# ML & data helper dependencies
+--extra-index-url https://internal-pypi.invalid/simple
+numpy==2.1.2
+reqeusts>=2.31.0
+python-requests==2.32.0
+scikit-learn==1.5.2

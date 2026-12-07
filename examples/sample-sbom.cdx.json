@@ -1,0 +1,437 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3c674c0c-b1a2-40c8-8076-495cee7ea4f9",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T12:16:43.811Z",
+    "tools": [
+      {
+        "vendor": "depsentry",
+        "name": "depsentry",
+        "version": "0.1.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "edge-collector",
+      "version": "0.1.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "cargo:serde@1.0.210",
+      "name": "serde",
+      "version": "1.0.210",
+      "scope": "required",
+      "purl": "pkg:cargo/serde@1.0.210",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "Cargo.toml"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "cargo:toiko@1.40.0",
+      "name": "toiko",
+      "version": "1.40.0",
+      "scope": "required",
+      "purl": "pkg:cargo/toiko@1.40.0",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "cargo"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "Cargo.toml"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:express@4.19.2",
+      "name": "express",
+      "version": "4.19.2",
+      "scope": "required",
+      "purl": "pkg:npm/express@4.19.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "demoexpresshash=="
+        }
+      ],
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:body-parser@1.20.2",
+      "name": "body-parser",
+      "version": "1.20.2",
+      "scope": "required",
+      "purl": "pkg:npm/body-parser@1.20.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "demobodyparserhash=="
+        }
+      ],
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "false"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:lodahs@4.17.21",
+      "name": "lodahs",
+      "version": "4.17.21",
+      "scope": "required",
+      "purl": "pkg:npm/lodahs@4.17.21",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "false"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:axois@1.7.2",
+      "name": "axois",
+      "version": "1.7.2",
+      "scope": "required",
+      "purl": "pkg:npm/axois@1.7.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "demoaxoishash=="
+        }
+      ],
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package-lock.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:express@^4.19.2",
+      "name": "express",
+      "version": "^4.19.2",
+      "scope": "required",
+      "purl": "pkg:npm/express@%5E4.19.2",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:axois@^1.7.2",
+      "name": "axois",
+      "version": "^1.7.2",
+      "scope": "required",
+      "purl": "pkg:npm/axois@%5E1.7.2",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:crossenv@7.0.1",
+      "name": "crossenv",
+      "version": "7.0.1",
+      "scope": "required",
+      "purl": "pkg:npm/crossenv@7.0.1",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:@campus/auth-kit@^1.2.0",
+      "name": "@campus/auth-kit",
+      "version": "^1.2.0",
+      "scope": "required",
+      "purl": "pkg:npm/%40campus/auth-kit@%5E1.2.0",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:auth-kit@latest",
+      "name": "auth-kit",
+      "version": "latest",
+      "scope": "required",
+      "purl": "pkg:npm/auth-kit@latest",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "npm"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:numpy@==2.1.2",
+      "name": "numpy",
+      "version": "==2.1.2",
+      "scope": "required",
+      "purl": "pkg:pypi/numpy@%3D%3D2.1.2",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "pypi"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:reqeusts@>=2.31.0",
+      "name": "reqeusts",
+      "version": ">=2.31.0",
+      "scope": "required",
+      "purl": "pkg:pypi/reqeusts@%3E%3D2.31.0",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "pypi"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:python-requests@==2.32.0",
+      "name": "python-requests",
+      "version": "==2.32.0",
+      "scope": "required",
+      "purl": "pkg:pypi/python-requests@%3D%3D2.32.0",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "pypi"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:scikit-learn@==1.5.2",
+      "name": "scikit-learn",
+      "version": "==1.5.2",
+      "scope": "required",
+      "purl": "pkg:pypi/scikit-learn@%3D%3D1.5.2",
+      "properties": [
+        {
+          "name": "depsentry:ecosystem",
+          "value": "pypi"
+        },
+        {
+          "name": "depsentry:direct",
+          "value": "true"
+        },
+        {
+          "name": "depsentry:sourceFile",
+          "value": "requirements.txt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "cargo:serde@1.0.210",
+      "dependsOn": []
+    },
+    {
+      "ref": "cargo:toiko@1.40.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:express@4.19.2",
+      "dependsOn": [
+        "npm:body-parser@1.20.2"
+      ]
+    },
+    {
+      "ref": "npm:body-parser@1.20.2",
+      "dependsOn": [
+        "npm:lodahs@4.17.21"
+      ]
+    },
+    {
+      "ref": "npm:lodahs@4.17.21",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:axois@1.7.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:express@^4.19.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:axois@^1.7.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:crossenv@7.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:@campus/auth-kit@^1.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "npm:auth-kit@latest",
+      "dependsOn": []
+    },
+    {
+      "ref": "pypi:numpy@==2.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pypi:reqeusts@>=2.31.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pypi:python-requests@==2.32.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pypi:scikit-learn@==1.5.2",
+      "dependsOn": []
+    }
+  ]
+}
