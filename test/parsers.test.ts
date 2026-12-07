@@ -95,6 +95,19 @@ describe("manifest and lockfile parsers", () => {
     assert.equal(parsed.dependencies[2]?.resolvedUrl, "git+https://github.com/example/custompkg.git");
   });
 
+  it("handles UTF-8 BOM, inline comments, and pip-compile line continuations with hashes", () => {
+    const content =
+      "\uFEFFrequests==2.32.3 \\ \n" +
+      "    --hash=sha256:abcdef1234567890  # pinned HTTP client\n" +
+      "numpy==2.1.2  # linear algebra\n";
+    const parsed = parseRequirementsTxt(content, "requirements.txt");
+    assert.equal(parsed.dependencies.length, 2);
+    assert.equal(parsed.dependencies[0]?.name, "requests");
+    assert.equal(parsed.dependencies[0]?.versionSpec, "==2.32.3");
+    assert.equal(parsed.dependencies[0]?.integrity, "sha256-abcdef1234567890");
+    assert.equal(parsed.dependencies[1]?.versionSpec, "==2.1.2");
+  });
+
   it("parses pyproject.toml PEP 621 and Poetry dependency tables", () => {
     const content = `
 [project]
