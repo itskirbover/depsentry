@@ -1,0 +1,7 @@
+[package]
+name = "edge-collector"
+version = "0.1.0"
+
+[dependencies]
+serde = "1.0.210"
+toiko = "1.40.0"
