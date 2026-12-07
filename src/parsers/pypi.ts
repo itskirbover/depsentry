@@ -43,13 +43,36 @@ export function parseRequirementsTxt(content: string, sourceFile: string): Parse
   const warnings: string[] = [];
   let activeCustomRegistry: string | undefined;
 
-  const lines = content.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const raw = (lines[i] ?? "").trim();
-    if (!raw || raw.startsWith("#")) continue;
+  // Strip UTF-8 BOM if present
+  const cleanedContent = content.startsWith("\uFEFF") ? content.slice(1) : content;
+  const rawLines = cleanedContent.split(/\r?\n/);
+
+  // Join backslash line continuations (common in pip-compile --generate-hashes output)
+  const logicalLines: Array<{ text: string; startLine: number }> = [];
+  let acc = "";
+  let accStart = 1;
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i] ?? "";
+    if (!acc) accStart = i + 1;
+    if (line.trimEnd().endsWith("\\")) {
+      acc += line.trimEnd().slice(0, -1) + " ";
+    } else {
+      acc += line;
+      logicalLines.push({ text: acc, startLine: accStart });
+      acc = "";
+    }
+  }
+  if (acc.trim()) {
+    logicalLines.push({ text: acc, startLine: accStart });
+  }
+
+  for (const { text, startLine } of logicalLines) {
+    // Strip inline comments while preserving `#egg=` fragments inside URLs
+    const withoutComment = text.replace(/\s+#(?!egg=).*$/, "").trim();
+    if (!withoutComment || withoutComment.startsWith("#")) continue;
 
     // Handle pip options such as --index-url or --extra-index-url
-    const indexMatch = /^(--index-url|--extra-index-url|-i)\s+(\S+)/.exec(raw);
+    const indexMatch = /^(--index-url|--extra-index-url|-i)\s+(\S+)/.exec(withoutComment);
     if (indexMatch && indexMatch[2]) {
       const url = indexMatch[2];
       if (!url.startsWith("https://pypi.org/")) {
@@ -58,9 +81,16 @@ export function parseRequirementsTxt(content: string, sourceFile: string): Parse
       continue;
     }
 
-    if (raw.startsWith("-")) continue;
+    if (withoutComment.startsWith("-")) continue;
 
-    const spec = parseRequirementSpec(raw);
+    // Extract pip --hash=sha256:... digest if present and strip hash flags from spec
+    const hashMatch = /--hash=(sha256|sha384|sha512):([a-fA-F0-9]+)/.exec(withoutComment);
+    const integrity = hashMatch && hashMatch[1] && hashMatch[2]
+      ? `${hashMatch[1].toLowerCase()}-${hashMatch[2]}`
+      : undefined;
+    const withoutHashes = withoutComment.replace(/\s+--hash=\S+/g, "").trim();
+
+    const spec = parseRequirementSpec(withoutHashes);
     if (!spec) continue;
 
     dependencies.push({
@@ -71,7 +101,8 @@ export function parseRequirementsTxt(content: string, sourceFile: string): Parse
       scope: "runtime",
       isDirect: true,
       sourceFile,
-      line: i + 1,
+      line: startLine,
+      integrity,
       resolvedUrl: spec.resolvedUrl,
       customRegistry: activeCustomRegistry,
       dependencies: [],

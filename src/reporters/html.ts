@@ -1,11 +1,16 @@
 import type { ScanReport } from "../types.ts";
 
+function sanitizeControlChars(text: string): string {
+  return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+}
+
 function escapeHtml(text: string): string {
-  return text
+  return sanitizeControlChars(text)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export function formatHtmlReport(report: ScanReport): string {

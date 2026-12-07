@@ -213,6 +213,19 @@ function isCombosquatOf(candidate: string, popular: string): string | null {
   return null;
 }
 
+const TRUSTED_NPM_SCOPES = new Set([
+  "@types",
+  "@babel",
+  "@angular",
+  "@nestjs",
+  "@aws-sdk",
+  "@google-cloud",
+  "@eslint",
+  "@vitest",
+  "@prisma",
+  "@testing-library",
+]);
+
 export function detectTyposquat(
   packageName: string,
   ecosystem: Ecosystem,
@@ -220,10 +233,19 @@ export function detectTyposquat(
 ): TyposquatMatch | null {
   const normalized = normalizePackageName(packageName, ecosystem);
   const popularSet = POPULAR_PACKAGE_SETS[ecosystem];
+  const nonAscii = hasNonAsciiOrConfusable(packageName);
 
   // Exact match against known popular package is benign
   if (popularSet.has(normalized)) {
     return null;
+  }
+
+  // Avoid false positives on official trusted npm namespaces unless homoglyphs appear
+  if (ecosystem === "npm" && normalized.startsWith("@") && !nonAscii) {
+    const scope = normalized.split("/")[0] ?? "";
+    if (TRUSTED_NPM_SCOPES.has(scope)) {
+      return null;
+    }
   }
 
   const references =
@@ -233,7 +255,6 @@ export function detectTyposquat(
 
   const folded = foldHomoglyphs(normalized);
   const stripped = stripDelimiters(normalized);
-  const nonAscii = hasNonAsciiOrConfusable(packageName);
 
   let bestMatch: TyposquatMatch | null = null;
 
@@ -296,6 +317,8 @@ export function detectTyposquat(
     }
 
     // 4. Damerau-Levenshtein & QWERTY keyboard-proximity typosquatting
+    // Guard against high false-positive rates on very short (<4 char) package names
+    if (normalized.length < 4 || target.length < 4) continue;
     // Quick length filter to keep scanning fast
     if (Math.abs(normalized.length - target.length) > 2) continue;
 

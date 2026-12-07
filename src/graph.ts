@@ -27,11 +27,18 @@ export function buildDependencyGraph(manifests: readonly ParsedManifest[]): Depe
     }
   }
 
+  const MAX_REPORTED_CYCLES = 50;
+  const selfLoops = new Set<string>();
+
   let totalEdges = 0;
   for (const [id, entry] of entryMap) {
     const targets = adj.get(id)!;
     for (const childId of entry.dependencies) {
       if (!entryMap.has(childId)) continue;
+      if (childId === id) {
+        selfLoops.add(id);
+        continue;
+      }
       if (!targets.has(childId)) {
         targets.add(childId);
         totalEdges++;
@@ -75,6 +82,12 @@ export function buildDependencyGraph(manifests: readonly ParsedManifest[]): Depe
   const cycles: string[][] = [];
   const seenCycleKeys = new Set<string>();
 
+  for (const loopId of selfLoops) {
+    if (cycles.length >= MAX_REPORTED_CYCLES) break;
+    seenCycleKeys.add(loopId);
+    cycles.push([loopId, loopId]);
+  }
+
   function dfs(nodeId: string): void {
     color.set(nodeId, 1);
     stack.push(nodeId);
@@ -83,13 +96,15 @@ export function buildDependencyGraph(manifests: readonly ParsedManifest[]): Depe
       for (const next of neighbors) {
         const state = color.get(next) ?? 0;
         if (state === 1) {
-          const idx = stack.indexOf(next);
-          if (idx !== -1) {
-            const cycle = [...stack.slice(idx), next];
-            const canonical = [...cycle.slice(0, -1)].sort().join("->");
-            if (!seenCycleKeys.has(canonical)) {
-              seenCycleKeys.add(canonical);
-              cycles.push(cycle);
+          if (cycles.length < MAX_REPORTED_CYCLES) {
+            const idx = stack.indexOf(next);
+            if (idx !== -1) {
+              const cycle = [...stack.slice(idx), next];
+              const canonical = [...cycle.slice(0, -1)].sort().join("->");
+              if (!seenCycleKeys.has(canonical)) {
+                seenCycleKeys.add(canonical);
+                cycles.push(cycle);
+              }
             }
           }
         } else if (state === 0) {
