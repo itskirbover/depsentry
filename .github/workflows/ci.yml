@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }} / Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run unit and integration tests
+        run: node --test test/*.test.ts
+      - name: Smoke-test CLI demo and ML eval
+        run: |
+          node src/cli.ts eval
+          node src/cli.ts demo --format json > /dev/null
+        shell: bash
+
+  typecheck:
+    name: Typecheck (strict TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run tsc --noEmit
+        run: npx --yes -p typescript@5.8 tsc --noEmit
