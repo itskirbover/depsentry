@@ -222,4 +222,31 @@ require (
 
     assert.equal(graph.cycles.length, 1);
   });
+
+  it("handles self-referential lockfile entries without inflating fan-in or looping", () => {
+    const graph = buildDependencyGraph([
+      {
+        ecosystem: "npm",
+        sourceFile: "package-lock.json",
+        lifecycleScripts: [],
+        warnings: [],
+        dependencies: [
+          {
+            id: "npm:selfpkg@1.0.0",
+            name: "selfpkg",
+            versionSpec: "1.0.0",
+            ecosystem: "npm",
+            scope: "runtime",
+            isDirect: true,
+            sourceFile: "package-lock.json",
+            dependencies: ["npm:selfpkg@1.0.0"],
+          },
+        ],
+      },
+    ]);
+
+    assert.equal(graph.nodes.get("npm:selfpkg@1.0.0")?.fanIn, 0);
+    assert.equal(graph.cycles.length, 1);
+    assert.deepEqual(findShortestDependencyPath(graph, "npm:selfpkg@1.0.0"), ["selfpkg@1.0.0"]);
+  });
 });
